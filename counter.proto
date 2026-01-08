@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package counter.v1;
+
+option go_package = "/counterv1";
+
+// The Counter service definition.
+service Counter {
+  // Counter accepts an increment amount and returns the new total value.
+  rpc Counter(CounterRequest) returns (stream CounterResponse);
+}
+
+// The request message containing the amount to increment.
+message CounterRequest {
+    optional int64 last_count = 1;
+}
+
+// The response message containing the current state of the counter.
+message CounterResponse {
+  // The updated value of the counter after the increment operation.
+  int64 count = 1;
+}
