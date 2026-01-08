@@ -12,7 +12,8 @@ service Counter {
 
 // The request message containing the amount to increment.
 message CounterRequest {
-    optional int64 last_count = 1;
+    int64 max_count = 1;
+    optional int64 last_count = 2;
 }
 
 // The response message containing the current state of the counter.

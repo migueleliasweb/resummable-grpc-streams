@@ -24,7 +24,8 @@ const (
 // The request message containing the amount to increment.
 type CounterRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	LastCount     *int64                 `protobuf:"varint,1,opt,name=last_count,json=lastCount,proto3,oneof" json:"last_count,omitempty"`
+	MaxCount      int64                  `protobuf:"varint,1,opt,name=max_count,json=maxCount,proto3" json:"max_count,omitempty"`
+	LastCount     *int64                 `protobuf:"varint,2,opt,name=last_count,json=lastCount,proto3,oneof" json:"last_count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -57,6 +58,13 @@ func (x *CounterRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use CounterRequest.ProtoReflect.Descriptor instead.
 func (*CounterRequest) Descriptor() ([]byte, []int) {
 	return file_counter_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *CounterRequest) GetMaxCount() int64 {
+	if x != nil {
+		return x.MaxCount
+	}
+	return 0
 }
 
 func (x *CounterRequest) GetLastCount() int64 {
@@ -117,10 +125,11 @@ var File_counter_proto protoreflect.FileDescriptor
 const file_counter_proto_rawDesc = "" +
 	"\n" +
 	"\rcounter.proto\x12\n" +
-	"counter.v1\"C\n" +
-	"\x0eCounterRequest\x12\"\n" +
+	"counter.v1\"`\n" +
+	"\x0eCounterRequest\x12\x1b\n" +
+	"\tmax_count\x18\x01 \x01(\x03R\bmaxCount\x12\"\n" +
 	"\n" +
-	"last_count\x18\x01 \x01(\x03H\x00R\tlastCount\x88\x01\x01B\r\n" +
+	"last_count\x18\x02 \x01(\x03H\x00R\tlastCount\x88\x01\x01B\r\n" +
 	"\v_last_count\"'\n" +
 	"\x0fCounterResponse\x12\x14\n" +
 	"\x05count\x18\x01 \x01(\x03R\x05count2O\n" +

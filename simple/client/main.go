@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"log"
+	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -23,25 +24,47 @@ func main() {
 
 	client := pb.NewCounterClient(conn)
 
-	// Start the stream. We can optionally pass a LastCount in CounterRequest.
-	stream, err := client.Counter(context.Background(), &pb.CounterRequest{})
-	if err != nil {
-		log.Fatalf("error calling Counter: %v", err)
-	}
-
-	log.Printf("Connected to server at %s. Waiting for stream...", addr)
+	streamFinished := false
+	lastCount := int64(0)
+	maxCount := int64(20)
 
 	for {
-		// Receive the next message from the stream
-		resp, err := stream.Recv()
-		if err == io.EOF {
-			log.Println("Stream finished")
-			break
-		}
+		log.Printf("Requesting counter with lastCount = %d\n", lastCount)
+
+		stream, err := client.Counter(context.Background(), &pb.CounterRequest{
+			MaxCount:  maxCount,
+			LastCount: &lastCount,
+		})
+
 		if err != nil {
-			log.Fatalf("error receiving from stream: %v", err)
+			log.Fatalf("error calling Counter: %v", err)
 		}
 
-		log.Printf("Received count: %d", resp.Count)
+		log.Printf("Connected to server at %s. Waiting for stream...", addr)
+
+		for {
+			resp, err := stream.Recv()
+
+			if err == io.EOF {
+				log.Println("Stream finished")
+				streamFinished = true
+				break
+			}
+
+			if err != nil {
+				log.Printf("error receiving from stream: %v\n", err)
+				continue
+			}
+
+			log.Printf("Received count: %d", resp.Count)
+		}
+
+		if streamFinished {
+			log.Println("Exiting successfully.")
+			break
+		}
+
+		log.Printf("Waiting 5s before restarting the stream...")
+		time.Sleep(time.Second * 5)
 	}
 }

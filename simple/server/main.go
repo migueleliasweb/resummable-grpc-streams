@@ -24,15 +24,21 @@ func (s *server) Counter(req *pb.CounterRequest, stream pb.Counter_CounterServer
 	log.Printf("Starting stream from count: %d", count)
 
 	for {
-		// Check for context cancellation (e.g. client disconnected)
 		if err := stream.Context().Err(); err != nil {
 			log.Printf("Stream context cancelled: %v", err)
 			return err
 		}
 
+		log.Printf("Count is now: %d", count)
+
 		if err := stream.Send(&pb.CounterResponse{Count: count}); err != nil {
 			log.Printf("Failed to send response: %v", err)
 			return err
+		}
+
+		if count == req.MaxCount {
+			log.Println("Reached max count, exiting stream.")
+			return nil // Finished
 		}
 
 		count++
