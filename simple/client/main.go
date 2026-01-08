@@ -37,7 +37,9 @@ func main() {
 		})
 
 		if err != nil {
-			log.Fatalf("error calling Counter: %v", err)
+			log.Printf("error calling Counter: %v", err)
+			time.Sleep(time.Second * 5)
+			continue
 		}
 
 		log.Printf("Connected to server at %s. Waiting for stream...", addr)
@@ -53,10 +55,11 @@ func main() {
 
 			if err != nil {
 				log.Printf("error receiving from stream: %v\n", err)
-				continue
+				break
 			}
 
 			log.Printf("Received count: %d", resp.Count)
+			lastCount = resp.Count
 		}
 
 		if streamFinished {
