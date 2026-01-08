@@ -8,6 +8,7 @@ import (
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/keepalive"
 
 	pb "github.com/migueleliasweb/resummable-grpc-streams/proto/counterv1"
 )
@@ -16,7 +17,13 @@ const addr = "localhost:8080"
 
 func main() {
 
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err := grpc.NewClient(addr,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithKeepaliveParams(keepalive.ClientParameters{
+			Time:                10 * time.Second, // Ping the server if no activity for 10s
+			Timeout:             2 * time.Second,  // Wait 2s for ping ack before considering dead
+			PermitWithoutStream: true,             // Send pings even if no active stream
+		}))
 	if err != nil {
 		log.Fatalf("did not connect: %v", err)
 	}
